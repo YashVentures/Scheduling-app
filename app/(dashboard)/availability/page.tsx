@@ -15,7 +15,7 @@ export default async function AvailabilityPage() {
 
   // Merge saved DB rows over the defaults (fill in missing days with defaults)
   const schedule = DEFAULT_AVAILABILITY.map((def) => {
-    const found = saved.find((s) => s.day === def.day)
+    const found = saved.find((s: { day: string }) => s.day === def.day)
     return found
       ? {
           day: def.day,
