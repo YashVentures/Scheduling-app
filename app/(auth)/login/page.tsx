@@ -53,6 +53,13 @@ export default function LoginPage() {
           </div>
         )}
 
+        {/* Test credentials */}
+        <div className="rounded-lg border border-dashed px-4 py-3 text-xs text-muted-foreground space-y-0.5">
+          <p className="font-medium text-foreground">Test account</p>
+          <p>Email: ybhadauriya450@gmail.com</p>
+          <p>Password: 12345678</p>
+        </div>
+
         <Card>
           <CardHeader>
             <CardTitle>Welcome back</CardTitle>
