@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useEffect } from "react"
+import { useActionState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
 import { CalendarDays, Loader2 } from "lucide-react"
@@ -27,11 +27,14 @@ export default function OnboardingPage() {
     null
   )
 
-  // After a successful submission, sync the session then navigate
+  const hasUpdated = useRef(false)
+
+  // After a successful submission, sync the session then navigate.
+  // Guard with a ref so this only fires once even if dependencies change.
   useEffect(() => {
-    if (state?.status === "success") {
-      const username = state.username
-      updateSession({ username }).then(() => {
+    if (state?.status === "success" && !hasUpdated.current) {
+      hasUpdated.current = true
+      updateSession({ username: state.username }).then(() => {
         router.push("/dashboard")
       })
     }

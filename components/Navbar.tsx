@@ -2,7 +2,7 @@
 
 import { signOut } from "next-auth/react"
 import { useSession } from "next-auth/react"
-import { LogOut, Settings, User } from "lucide-react"
+import { LogOut, Menu, Settings } from "lucide-react"
 import Link from "next/link"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -15,7 +15,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/ThemeToggle"
+import { Sidebar } from "@/components/Sidebar"
 
 function getInitials(name?: string | null, email?: string | null): string {
   if (name) {
@@ -34,7 +42,23 @@ export function Navbar() {
   const user = session?.user
 
   return (
-    <header className="flex h-14 items-center justify-between border-b px-6">
+    <header className="flex h-14 items-center gap-2 border-b px-4">
+      {/* Hamburger — mobile only */}
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon" className="md:hidden">
+            <Menu className="size-5" />
+            <span className="sr-only">Open menu</span>
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="p-0 w-56">
+          <SheetHeader className="sr-only">
+            <SheetTitle>Navigation</SheetTitle>
+          </SheetHeader>
+          <Sidebar />
+        </SheetContent>
+      </Sheet>
+
       <div className="flex-1" />
 
       <ThemeToggle />

@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
-import { CalendarRange, Clock, Plus, Users } from "lucide-react"
+import { CalendarCheck, CalendarRange, Clock, Plus, Users } from "lucide-react"
 
 import { db } from "@/lib/db"
 import { Button } from "@/components/ui/button"
@@ -11,13 +11,17 @@ export default async function DashboardPage() {
   const session = await auth()
   if (!session?.user?.id) redirect("/login")
 
-  const [eventTypeCount, bookingCount] = await Promise.all([
+  const [eventTypeCount, bookingCount, user] = await Promise.all([
     db.eventType.count({ where: { userId: session.user.id } }),
     db.booking.count({
       where: {
         userId: session.user.id,
         startTime: { gte: new Date() },
       },
+    }),
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: { calendarConnected: true },
     }),
   ])
 
@@ -33,6 +37,21 @@ export default async function DashboardPage() {
           Here&apos;s an overview of your scheduling activity.
         </p>
       </div>
+
+      {!user?.calendarConnected && (
+        <div className="flex items-center justify-between gap-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200">
+          <div className="flex items-center gap-2">
+            <CalendarCheck className="size-4 shrink-0" />
+            <span>
+              Connect your Google Calendar to sync availability and automatically
+              create meeting events.
+            </span>
+          </div>
+          <Button asChild size="sm" variant="outline" className="shrink-0">
+            <Link href="/settings">Connect</Link>
+          </Button>
+        </div>
+      )}
 
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -13,7 +13,7 @@ model User {
   password  String   // hashed with bcryptjs
   username  String?  @unique
   image     String?
-  timezone  String   @default("UTC")
+  timezone  String   @default("Asia/Kolkata")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -67,7 +67,7 @@ model Booking {
   attendeeEmail         String
   startTime             DateTime // UTC
   endTime               DateTime // UTC
-  attendeeTimezone      String   @default("UTC")
+  attendeeTimezone      String   @default("Asia/Kolkata")
   googleCalendarEventId String?
   meetLink              String?
   createdAt             DateTime @default(now())

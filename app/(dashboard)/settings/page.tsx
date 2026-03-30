@@ -116,6 +116,9 @@ export default async function SettingsPage({ searchParams }: SearchParamsProps) 
                   Connect Google Calendar
                 </Button>
               </a>
+              <p className="text-xs text-muted-foreground">
+                You can disconnect at any time. We only use calendar access for scheduling — we respect your privacy.
+              </p>
             </div>
           )}
         </CardContent>

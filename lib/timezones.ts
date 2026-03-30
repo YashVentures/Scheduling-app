@@ -1,5 +1,6 @@
-/** Curated list of common IANA timezones for the timezone selector. */
+/** Curated list of common IANA timezones for the timezone selector. India first. */
 export const COMMON_TIMEZONES = [
+  { value: "Asia/Kolkata", label: "(UTC+05:30) Mumbai / New Delhi" },
   { value: "Pacific/Midway", label: "(UTC-11:00) Midway Island" },
   { value: "Pacific/Honolulu", label: "(UTC-10:00) Hawaii" },
   { value: "America/Anchorage", label: "(UTC-09:00) Alaska" },
@@ -19,7 +20,6 @@ export const COMMON_TIMEZONES = [
   { value: "Europe/Moscow", label: "(UTC+03:00) Moscow" },
   { value: "Asia/Dubai", label: "(UTC+04:00) Dubai" },
   { value: "Asia/Karachi", label: "(UTC+05:00) Karachi / Islamabad" },
-  { value: "Asia/Kolkata", label: "(UTC+05:30) Mumbai / New Delhi" },
   { value: "Asia/Kathmandu", label: "(UTC+05:45) Kathmandu" },
   { value: "Asia/Dhaka", label: "(UTC+06:00) Dhaka" },
   { value: "Asia/Bangkok", label: "(UTC+07:00) Bangkok / Hanoi" },

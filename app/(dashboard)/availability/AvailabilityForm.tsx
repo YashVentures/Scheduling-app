@@ -7,7 +7,13 @@ import { upsertAvailability } from "@/actions/availability.actions"
 import type { AvailabilityResult } from "@/lib/availability.schemas"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 
 const DAY_LABELS: Record<string, string> = {
@@ -19,6 +25,18 @@ const DAY_LABELS: Record<string, string> = {
   saturday: "Saturday",
   sunday: "Sunday",
 }
+
+/** All 48 half-hour slots in a day, e.g. { label: "9:00 AM", value: "09:00" } */
+const TIME_SLOTS = Array.from({ length: 48 }, (_, i) => {
+  const totalMinutes = i * 30
+  const h24 = Math.floor(totalMinutes / 60)
+  const min = totalMinutes % 60
+  const ampm = h24 < 12 ? "AM" : "PM"
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12
+  const label = `${h12}:${String(min).padStart(2, "0")} ${ampm}`
+  const value = `${String(h24).padStart(2, "0")}:${String(min).padStart(2, "0")}`
+  return { label, value }
+})
 
 interface DaySchedule {
   day: string
@@ -84,16 +102,14 @@ function DayRow({
   fromTime: string
   toTime: string
 }) {
-  // Local toggle state so the row can be dimmed/enabled without page reload
-  const [active, setActive] = useClientToggle(isActive)
+  const [active, setActive] = useState(isActive)
 
   return (
     <div
-      className={`flex items-center gap-4 px-4 py-3 transition-opacity ${
+      className={`flex flex-col gap-2 px-4 py-3 transition-opacity sm:flex-row sm:items-center sm:gap-4 ${
         active ? "" : "opacity-50"
       }`}
     >
-      {/* Hidden checkbox drives the form submission value */}
       <input
         type="checkbox"
         name={`${day}_active`}
@@ -102,37 +118,69 @@ function DayRow({
         onChange={() => {}}
         className="sr-only"
       />
-      <Switch
-        checked={active}
-        onCheckedChange={setActive}
-        aria-label={`Enable ${label}`}
-      />
-      <span className="w-28 text-sm font-medium">{label}</span>
 
-      <div className="flex flex-1 items-center gap-2">
-        <Input
-          type="time"
+      <div className="flex items-center gap-3">
+        <Switch
+          checked={active}
+          onCheckedChange={setActive}
+          aria-label={`Enable ${label}`}
+        />
+        <span className="w-24 text-sm font-medium">{label}</span>
+      </div>
+
+      <div className="flex items-center gap-2 sm:flex-1">
+        <TimeSelect
           name={`${day}_from`}
           defaultValue={fromTime}
           disabled={!active}
-          className="w-32"
-          aria-label={`${label} start time`}
         />
-        <span className="text-muted-foreground text-sm">to</span>
-        <Input
-          type="time"
+        <span className="text-muted-foreground text-sm shrink-0">to</span>
+        <TimeSelect
           name={`${day}_to`}
           defaultValue={toTime}
           disabled={!active}
-          className="w-32"
-          aria-label={`${label} end time`}
         />
       </div>
     </div>
   )
 }
 
-// Small hook to manage the toggle state locally (avoids server round-trip for toggling)
-function useClientToggle(initial: boolean): [boolean, (v: boolean) => void] {
-  return useState(initial)
+/** Normalize an "HH:MM" string to the nearest slot value present in TIME_SLOTS. */
+function normalizeToSlot(value: string): string {
+  const [hStr, mStr] = value.split(":")
+  const h24 = parseInt(hStr, 10)
+  const min = parseInt(mStr, 10)
+  const roundedMin = min >= 30 ? 30 : 0
+  return `${String(h24).padStart(2, "0")}:${String(roundedMin).padStart(2, "0")}`
+}
+
+/** Single-select time picker showing all 48 half-hour slots (e.g. "9:00 AM"). */
+function TimeSelect({
+  name,
+  defaultValue,
+  disabled,
+}: {
+  name: string
+  defaultValue: string
+  disabled: boolean
+}) {
+  const [value, setValue] = useState(() => normalizeToSlot(defaultValue))
+
+  return (
+    <div className="min-w-0">
+      <input type="hidden" name={name} value={value} />
+      <Select value={value} onValueChange={setValue} disabled={disabled}>
+        <SelectTrigger className="w-32">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {TIME_SLOTS.map((slot) => (
+            <SelectItem key={slot.value} value={slot.value}>
+              {slot.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
 }

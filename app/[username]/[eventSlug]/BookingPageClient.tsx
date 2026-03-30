@@ -3,20 +3,12 @@
 import { useEffect, useState } from "react"
 import { format } from "date-fns"
 import { toZonedTime } from "date-fns-tz"
-import { Loader2 } from "lucide-react"
+import { Globe, Loader2 } from "lucide-react"
 
 import { fetchAvailableSlots } from "@/actions/booking.actions"
 import { BookingCalendar } from "@/components/BookingCalendar"
 import { BookingForm } from "@/components/BookingForm"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { COMMON_TIMEZONES } from "@/lib/timezones"
 import { cn } from "@/lib/utils"
 
@@ -37,13 +29,7 @@ export function BookingPageClient({
   hostTimezone,
   activeDays,
 }: BookingPageClientProps) {
-  // Default to browser timezone
-  const browserTz =
-    typeof window !== "undefined"
-      ? Intl.DateTimeFormat().resolvedOptions().timeZone
-      : "UTC"
-
-  const [timezone, setTimezone] = useState(browserTz)
+  const [timezone] = useState(hostTimezone)
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null)
   const [slots, setSlots] = useState<string[]>([])
@@ -89,21 +75,13 @@ export function BookingPageClient({
 
   return (
     <div className="rounded-xl border p-6 space-y-6">
-      {/* Timezone selector */}
-      <div className="space-y-1.5">
-        <Label htmlFor="timezone">Timezone</Label>
-        <Select value={timezone} onValueChange={setTimezone}>
-          <SelectTrigger id="timezone" className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="max-h-60">
-            {COMMON_TIMEZONES.map((tz) => (
-              <SelectItem key={tz.value} value={tz.value}>
-                {tz.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      {/* Timezone — fixed to host's timezone */}
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Globe className="size-4 shrink-0" />
+        <span>
+          {COMMON_TIMEZONES.find((tz) => tz.value === hostTimezone)?.label ?? hostTimezone}
+        </span>
+        <span className="text-xs">· set by the organizer</span>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
