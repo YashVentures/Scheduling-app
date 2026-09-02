@@ -1,15 +1,15 @@
-import Link from "next/link"
-import { auth } from "@/lib/auth"
-import { redirect } from "next/navigation"
-import { CalendarCheck, CalendarRange, Clock, Plus, Users } from "lucide-react"
+import Link from "next/link";
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { CalendarCheck, CalendarRange, Clock, Plus, Users } from "lucide-react";
 
-import { db } from "@/lib/db"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { db } from "@/lib/db";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function DashboardPage() {
-  const session = await auth()
-  if (!session?.user?.id) redirect("/login")
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
 
   const [eventTypeCount, bookingCount, user] = await Promise.all([
     db.eventType.count({ where: { userId: session.user.id } }),
@@ -23,9 +23,9 @@ export default async function DashboardPage() {
       where: { id: session.user.id },
       select: { calendarConnected: true },
     }),
-  ])
+  ]);
 
-  const firstName = session.user.name?.split(" ")[0] ?? session.user.email
+  const firstName = session.user.name?.split(" ")[0] ?? session.user.email;
 
   return (
     <div className="space-y-6">
@@ -43,8 +43,8 @@ export default async function DashboardPage() {
           <div className="flex items-center gap-2">
             <CalendarCheck className="size-4 shrink-0" />
             <span>
-              Connect your Google Calendar to sync availability and automatically
-              create meeting events.
+              Connect your Google Calendar to sync availability and
+              automatically create meeting events.
             </span>
           </div>
           <Button asChild size="sm" variant="outline" className="shrink-0">
@@ -112,5 +112,5 @@ export default async function DashboardPage() {
         </Button>
       </div>
     </div>
-  )
+  );
 }

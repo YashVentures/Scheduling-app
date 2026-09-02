@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Loader2, X } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { useState } from "react";
+import { Loader2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 
-import { cancelBooking } from "@/actions/meeting.actions"
-import { Button } from "@/components/ui/button"
+import { cancelBooking } from "@/actions/meeting.actions";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -14,24 +14,27 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 
 interface Props {
-  bookingId: string
-  googleCalendarEventId?: string
+  bookingId: string;
+  googleCalendarEventId?: string;
 }
 
-export function CancelBookingButton({ bookingId, googleCalendarEventId }: Props) {
-  const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const router = useRouter()
+export function CancelBookingButton({
+  bookingId,
+  googleCalendarEventId,
+}: Props) {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   async function handleCancel() {
-    setLoading(true)
-    await cancelBooking(bookingId, googleCalendarEventId)
-    setOpen(false)
-    setLoading(false)
-    router.refresh()
+    setLoading(true);
+    await cancelBooking(bookingId, googleCalendarEventId);
+    setOpen(false);
+    setLoading(false);
+    router.refresh();
   }
 
   return (
@@ -67,5 +70,5 @@ export function CancelBookingButton({ bookingId, googleCalendarEventId }: Props)
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

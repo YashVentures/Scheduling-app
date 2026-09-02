@@ -1,16 +1,16 @@
-import { notFound } from "next/navigation"
-import { CalendarDays, Clock, Video } from "lucide-react"
+import { notFound } from "next/navigation";
+import { CalendarDays, Clock, Video } from "lucide-react";
 
-import { db } from "@/lib/db"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { BookingPageClient } from "./BookingPageClient"
+import { db } from "@/lib/db";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { BookingPageClient } from "./BookingPageClient";
 
 interface Props {
-  params: Promise<{ username: string; eventSlug: string }>
+  params: Promise<{ username: string; eventSlug: string }>;
 }
 
 export default async function PublicBookingPage({ params }: Props) {
-  const { username, eventSlug } = await params
+  const { username, eventSlug } = await params;
 
   const user = await db.user.findUnique({
     where: { username },
@@ -21,13 +21,13 @@ export default async function PublicBookingPage({ params }: Props) {
       timezone: true,
       availability: true,
     },
-  })
-  if (!user) notFound()
+  });
+  if (!user) notFound();
 
   const eventType = await db.eventType.findUnique({
     where: { userId_slug: { userId: user.id, slug: eventSlug } },
-  })
-  if (!eventType || !eventType.isActive) notFound()
+  });
+  if (!eventType || !eventType.isActive) notFound();
 
   // Build the set of active days of week (0=Sun … 6=Sat)
   const activeDays = user.availability
@@ -41,10 +41,10 @@ export default async function PublicBookingPage({ params }: Props) {
         "thursday",
         "friday",
         "saturday",
-      ]
-      return dayNames.indexOf(a.day)
+      ];
+      return dayNames.indexOf(a.day);
     })
-    .filter((d) => d !== -1)
+    .filter((d) => d !== -1);
 
   const initials = user.name
     ? user.name
@@ -53,7 +53,7 @@ export default async function PublicBookingPage({ params }: Props) {
         .slice(0, 2)
         .join("")
         .toUpperCase()
-    : username[0].toUpperCase()
+    : username[0].toUpperCase();
 
   return (
     <div className="min-h-screen bg-background">
@@ -109,5 +109,5 @@ export default async function PublicBookingPage({ params }: Props) {
         </div>
       </div>
     </div>
-  )
+  );
 }

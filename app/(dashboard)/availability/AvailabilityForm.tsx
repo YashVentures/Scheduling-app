@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import { useActionState, useState } from "react"
-import { Loader2 } from "lucide-react"
+import { useActionState, useState } from "react";
+import { Loader2 } from "lucide-react";
 
-import { upsertAvailability } from "@/actions/availability.actions"
-import type { AvailabilityResult } from "@/lib/availability.schemas"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { upsertAvailability } from "@/actions/availability.actions";
+import type { AvailabilityResult } from "@/lib/availability.schemas";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 
 const DAY_LABELS: Record<string, string> = {
   monday: "Monday",
@@ -24,32 +24,32 @@ const DAY_LABELS: Record<string, string> = {
   friday: "Friday",
   saturday: "Saturday",
   sunday: "Sunday",
-}
+};
 
 /** All 48 half-hour slots in a day, e.g. { label: "9:00 AM", value: "09:00" } */
 const TIME_SLOTS = Array.from({ length: 48 }, (_, i) => {
-  const totalMinutes = i * 30
-  const h24 = Math.floor(totalMinutes / 60)
-  const min = totalMinutes % 60
-  const ampm = h24 < 12 ? "AM" : "PM"
-  const h12 = h24 % 12 === 0 ? 12 : h24 % 12
-  const label = `${h12}:${String(min).padStart(2, "0")} ${ampm}`
-  const value = `${String(h24).padStart(2, "0")}:${String(min).padStart(2, "0")}`
-  return { label, value }
-})
+  const totalMinutes = i * 30;
+  const h24 = Math.floor(totalMinutes / 60);
+  const min = totalMinutes % 60;
+  const ampm = h24 < 12 ? "AM" : "PM";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  const label = `${h12}:${String(min).padStart(2, "0")} ${ampm}`;
+  const value = `${String(h24).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+  return { label, value };
+});
 
 interface DaySchedule {
-  day: string
-  isActive: boolean
-  fromTime: string
-  toTime: string
+  day: string;
+  isActive: boolean;
+  fromTime: string;
+  toTime: string;
 }
 
 export function AvailabilityForm({ schedule }: { schedule: DaySchedule[] }) {
   const [state, action, isPending] = useActionState<
     AvailabilityResult | null,
     FormData
-  >(upsertAvailability, null)
+  >(upsertAvailability, null);
 
   return (
     <form action={action} className="space-y-4">
@@ -86,7 +86,7 @@ export function AvailabilityForm({ schedule }: { schedule: DaySchedule[] }) {
         </Button>
       </div>
     </form>
-  )
+  );
 }
 
 function DayRow({
@@ -96,13 +96,13 @@ function DayRow({
   fromTime,
   toTime,
 }: {
-  day: string
-  label: string
-  isActive: boolean
-  fromTime: string
-  toTime: string
+  day: string;
+  label: string;
+  isActive: boolean;
+  fromTime: string;
+  toTime: string;
 }) {
-  const [active, setActive] = useState(isActive)
+  const [active, setActive] = useState(isActive);
 
   return (
     <div
@@ -142,16 +142,16 @@ function DayRow({
         />
       </div>
     </div>
-  )
+  );
 }
 
 /** Normalize an "HH:MM" string to the nearest slot value present in TIME_SLOTS. */
 function normalizeToSlot(value: string): string {
-  const [hStr, mStr] = value.split(":")
-  const h24 = parseInt(hStr, 10)
-  const min = parseInt(mStr, 10)
-  const roundedMin = min >= 30 ? 30 : 0
-  return `${String(h24).padStart(2, "0")}:${String(roundedMin).padStart(2, "0")}`
+  const [hStr, mStr] = value.split(":");
+  const h24 = parseInt(hStr, 10);
+  const min = parseInt(mStr, 10);
+  const roundedMin = min >= 30 ? 30 : 0;
+  return `${String(h24).padStart(2, "0")}:${String(roundedMin).padStart(2, "0")}`;
 }
 
 /** Single-select time picker showing all 48 half-hour slots (e.g. "9:00 AM"). */
@@ -160,11 +160,11 @@ function TimeSelect({
   defaultValue,
   disabled,
 }: {
-  name: string
-  defaultValue: string
-  disabled: boolean
+  name: string;
+  defaultValue: string;
+  disabled: boolean;
 }) {
-  const [value, setValue] = useState(() => normalizeToSlot(defaultValue))
+  const [value, setValue] = useState(() => normalizeToSlot(defaultValue));
 
   return (
     <div className="min-w-0">
@@ -182,5 +182,5 @@ function TimeSelect({
         </SelectContent>
       </Select>
     </div>
-  )
+  );
 }

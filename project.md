@@ -6,16 +6,16 @@ A full-stack scheduling platform (Calendly-like) where users register, set avail
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Framework | Next.js 16.2.1 (App Router) |
-| Language | TypeScript (strict) |
-| Styling | Tailwind CSS v4 + ShadCN UI |
-| Auth | NextAuth.js v5 (email + password, bcryptjs) |
-| Database | PostgreSQL on Neon via Prisma v7 |
-| Calendar | Google Calendar API (googleapis) |
-| Dates | date-fns + date-fns-tz |
-| Deployment | Vercel |
+| Layer      | Technology                                  |
+| ---------- | ------------------------------------------- |
+| Framework  | Next.js 16.2.1 (App Router)                 |
+| Language   | TypeScript (strict)                         |
+| Styling    | Tailwind CSS v4 + ShadCN UI                 |
+| Auth       | NextAuth.js v5 (email + password, bcryptjs) |
+| Database   | PostgreSQL on Neon via Prisma v7            |
+| Calendar   | Google Calendar API (googleapis)            |
+| Dates      | date-fns + date-fns-tz                      |
+| Deployment | Vercel                                      |
 
 ---
 
@@ -142,6 +142,7 @@ Public (no login needed):
 ## Key Features
 
 ### Authentication
+
 - Email + password registration and login
 - Passwords hashed with bcryptjs (12 rounds)
 - JWT sessions via NextAuth v5
@@ -149,18 +150,21 @@ Public (no login needed):
 - Route protection via `proxy.ts` (Next.js 16 replaces `middleware.ts`)
 
 ### Event Types
+
 - Create booking pages with: title, URL slug, description, duration, video provider
 - Toggle active/inactive without deleting
 - Copy booking link to clipboard
 - Delete with confirmation dialog
 
 ### Availability
+
 - Set hours for each day of the week independently
 - Toggle days on/off
 - Defaults to Mon–Fri 9:00–17:00
 - All 7 days saved in a single DB transaction on submit
 
 ### Timezone Support
+
 - Host sets their timezone in Settings (stored on User model)
 - Availability times are interpreted in the **host's timezone**
 - Booking page auto-detects **visitor's browser timezone** via `Intl.DateTimeFormat`
@@ -169,6 +173,7 @@ Public (no login needed):
 - `date-fns-tz` handles all conversions (`toZonedTime`, `fromZonedTime`)
 
 ### Google Calendar Integration
+
 - Google Calendar is **not** used for login — it's a separate connect step
 - Host clicks "Connect Google Calendar" in Settings → Google OAuth consent
 - Tokens (access, refresh, expiry) stored on User record
@@ -182,6 +187,7 @@ Public (no login needed):
 - Slot generation also subtracts **existing DB bookings** so double-bookings are impossible even without calendar connected
 
 ### Slot Generation Logic (`lib/availability.ts`)
+
 1. Convert selected date from visitor timezone to host timezone to get correct day-of-week
 2. Load host's `Availability` record for that day from DB
 3. Build UTC window: `fromTime` → `toTime` in host timezone
@@ -191,6 +197,7 @@ Public (no login needed):
 7. Return array of ISO UTC strings
 
 ### Public Booking Page
+
 - Fully public — no login required
 - Server component loads host profile + event type (returns 404 if not found or inactive)
 - `BookingPageClient` handles all interactivity:
@@ -207,11 +214,13 @@ Public (no login needed):
 **`"use server"` rule:** These files can only export `async functions`. Zod schemas (objects) and TypeScript types must live in separate `lib/*.schemas.ts` files.
 
 **Next.js 16 specifics:**
+
 - `middleware.ts` is deprecated — use `proxy.ts` with `export default auth(function proxy(...))`
 - `params` and `searchParams` in pages are now `Promise<...>` — must be awaited
 - `proxy.ts` runs on Node.js runtime by default (avoids Edge crypto errors)
 
 **Prisma v7 specifics:**
+
 - `url` removed from `datasource db {}` — lives in `prisma.config.ts` via `defineConfig`
 - `PrismaClient` requires a driver adapter (`@prisma/adapter-pg`)
 - `prisma.config.ts` manually parses `.env` before `defineConfig` runs
@@ -229,6 +238,7 @@ GOOGLE_CLIENT_SECRET=  # Same as above
 ```
 
 **Google Cloud Console setup:**
+
 - Enable: Google Calendar API
 - Authorized redirect URI: `http://localhost:3000/api/google-calendar/callback`
 

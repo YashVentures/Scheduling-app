@@ -1,14 +1,14 @@
-"use client"
+"use client";
 
-import { useActionState } from "react"
-import Link from "next/link"
-import { CalendarDays, Loader2 } from "lucide-react"
+import { useActionState } from "react";
+import Link from "next/link";
+import { CalendarDays, Loader2 } from "lucide-react";
 
-import { registerUser } from "@/actions/auth.actions"
-import type { ActionResult } from "@/lib/auth.schemas"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { registerUser } from "@/actions/auth.actions";
+import type { ActionResult } from "@/lib/auth.schemas";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
@@ -16,17 +16,17 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 
 export default function RegisterPage() {
-  const [state, action, isPending] = useActionState<ActionResult | null, FormData>(
-    registerUser,
-    null
-  )
+  const [state, action, isPending] = useActionState<
+    ActionResult | null,
+    FormData
+  >(registerUser, null);
 
-  const errors = state?.status === "error" ? state.errors : undefined
-  const formError = state?.status === "error" ? state.formError : undefined
-  const values = state?.status === "error" ? state.values : undefined
+  const errors = state?.status === "error" ? state.errors : undefined;
+  const formError = state?.status === "error" ? state.formError : undefined;
+  const values = state?.status === "error" ? state.values : undefined;
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
@@ -102,7 +102,9 @@ export default function RegisterPage() {
                   aria-invalid={!!errors?.password}
                 />
                 {errors?.password && (
-                  <p className="text-xs text-destructive">{errors.password[0]}</p>
+                  <p className="text-xs text-destructive">
+                    {errors.password[0]}
+                  </p>
                 )}
               </div>
 
@@ -122,5 +124,5 @@ export default function RegisterPage() {
         </Card>
       </div>
     </div>
-  )
+  );
 }

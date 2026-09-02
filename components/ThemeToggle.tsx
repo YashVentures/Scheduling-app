@@ -1,18 +1,18 @@
-"use client"
+"use client";
 
-import { useTheme } from "next-themes"
-import { Moon, Sun } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useTheme } from "next-themes";
+import { Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme();
   // Avoid hydration mismatch — don't render the icon server-side
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-  if (!mounted) return <div className="size-8" /> // placeholder to avoid layout shift
+  if (!mounted) return <div className="size-8" />; // placeholder to avoid layout shift
 
   return (
     <Button
@@ -27,5 +27,5 @@ export function ThemeToggle() {
         <Moon className="size-4" />
       )}
     </Button>
-  )
+  );
 }

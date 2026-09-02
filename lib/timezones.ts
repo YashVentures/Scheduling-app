@@ -4,14 +4,23 @@ export const COMMON_TIMEZONES = [
   { value: "Pacific/Midway", label: "(UTC-11:00) Midway Island" },
   { value: "Pacific/Honolulu", label: "(UTC-10:00) Hawaii" },
   { value: "America/Anchorage", label: "(UTC-09:00) Alaska" },
-  { value: "America/Los_Angeles", label: "(UTC-08:00) Pacific Time (US & Canada)" },
+  {
+    value: "America/Los_Angeles",
+    label: "(UTC-08:00) Pacific Time (US & Canada)",
+  },
   { value: "America/Denver", label: "(UTC-07:00) Mountain Time (US & Canada)" },
   { value: "America/Phoenix", label: "(UTC-07:00) Arizona" },
   { value: "America/Chicago", label: "(UTC-06:00) Central Time (US & Canada)" },
-  { value: "America/New_York", label: "(UTC-05:00) Eastern Time (US & Canada)" },
+  {
+    value: "America/New_York",
+    label: "(UTC-05:00) Eastern Time (US & Canada)",
+  },
   { value: "America/Halifax", label: "(UTC-04:00) Atlantic Time (Canada)" },
   { value: "America/Sao_Paulo", label: "(UTC-03:00) Brasilia" },
-  { value: "America/Argentina/Buenos_Aires", label: "(UTC-03:00) Buenos Aires" },
+  {
+    value: "America/Argentina/Buenos_Aires",
+    label: "(UTC-03:00) Buenos Aires",
+  },
   { value: "Atlantic/Azores", label: "(UTC-01:00) Azores" },
   { value: "UTC", label: "(UTC+00:00) UTC" },
   { value: "Europe/London", label: "(UTC+00:00) London" },
@@ -28,4 +37,4 @@ export const COMMON_TIMEZONES = [
   { value: "Asia/Tokyo", label: "(UTC+09:00) Tokyo / Seoul" },
   { value: "Australia/Sydney", label: "(UTC+10:00) Sydney / Melbourne" },
   { value: "Pacific/Auckland", label: "(UTC+12:00) Auckland" },
-]
+];

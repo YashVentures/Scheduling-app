@@ -1,34 +1,37 @@
-"use client"
+"use client";
 
-import { useActionState } from "react"
-import { Loader2 } from "lucide-react"
+import { useActionState } from "react";
+import { Loader2 } from "lucide-react";
 
-import { updateProfile } from "@/actions/settings.actions"
-import type { ProfileResult } from "@/lib/settings.schemas"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { updateProfile } from "@/actions/settings.actions";
+import type { ProfileResult } from "@/lib/settings.schemas";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { COMMON_TIMEZONES } from "@/lib/timezones"
+} from "@/components/ui/select";
+import { COMMON_TIMEZONES } from "@/lib/timezones";
 
 interface ProfileFormProps {
-  defaultName: string
-  defaultTimezone: string
+  defaultName: string;
+  defaultTimezone: string;
 }
 
-export function ProfileForm({ defaultName, defaultTimezone }: ProfileFormProps) {
+export function ProfileForm({
+  defaultName,
+  defaultTimezone,
+}: ProfileFormProps) {
   const [state, action, isPending] = useActionState<
     ProfileResult | null,
     FormData
-  >(updateProfile, null)
+  >(updateProfile, null);
 
-  const errors = state?.status === "error" ? state.errors : undefined
+  const errors = state?.status === "error" ? state.errors : undefined;
 
   return (
     <form action={action} className="space-y-4">
@@ -85,5 +88,5 @@ export function ProfileForm({ defaultName, defaultTimezone }: ProfileFormProps) 
         </Button>
       </div>
     </form>
-  )
+  );
 }

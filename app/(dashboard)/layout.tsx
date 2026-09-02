@@ -1,16 +1,16 @@
-import { auth } from "@/lib/auth"
-import { redirect } from "next/navigation"
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-import { Navbar } from "@/components/Navbar"
-import { Sidebar } from "@/components/Sidebar"
+import { Navbar } from "@/components/Navbar";
+import { Sidebar } from "@/components/Sidebar";
 
 export default async function DashboardLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-  const session = await auth()
-  if (!session?.user) redirect("/login")
+  const session = await auth();
+  if (!session?.user) redirect("/login");
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -25,5 +25,5 @@ export default async function DashboardLayout({
         <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </div>
     </div>
-  )
+  );
 }

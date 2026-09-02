@@ -1,29 +1,29 @@
-import { google } from "googleapis"
+import { google } from "googleapis";
 
-import { db } from "@/lib/db"
+import { db } from "@/lib/db";
 
 const SCOPES = [
   "https://www.googleapis.com/auth/calendar",
   "https://www.googleapis.com/auth/calendar.events",
-]
+];
 
 function createOAuth2Client() {
   return new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID!,
     process.env.GOOGLE_CLIENT_SECRET!,
     process.env.GOOGLE_REDIRECT_URI ??
-      `${process.env.NEXTAUTH_URL ?? "http://localhost:3000"}/api/google-calendar/callback`
-  )
+      `${process.env.NEXTAUTH_URL ?? "http://localhost:3000"}/api/google-calendar/callback`,
+  );
 }
 
 /** Build the URL users visit to grant calendar access. */
 export function getGoogleAuthUrl(): string {
-  const oauth2 = createOAuth2Client()
+  const oauth2 = createOAuth2Client();
   return oauth2.generateAuthUrl({
     access_type: "offline",
     scope: SCOPES,
     prompt: "consent",
-  })
+  });
 }
 
 /**
@@ -31,10 +31,10 @@ export function getGoogleAuthUrl(): string {
  */
 export async function saveGoogleTokens(
   userId: string,
-  code: string
+  code: string,
 ): Promise<void> {
-  const oauth2 = createOAuth2Client()
-  const { tokens } = await oauth2.getToken(code)
+  const oauth2 = createOAuth2Client();
+  const { tokens } = await oauth2.getToken(code);
 
   await db.user.update({
     where: { id: userId },
@@ -46,7 +46,7 @@ export async function saveGoogleTokens(
         : undefined,
       calendarConnected: true,
     },
-  })
+  });
 }
 
 /**
@@ -61,23 +61,23 @@ export async function getAuthClient(userId: string) {
       googleRefreshToken: true,
       googleTokenExpiry: true,
     },
-  })
+  });
 
   if (!user?.googleAccessToken) {
-    throw new Error("Google Calendar not connected for this user")
+    throw new Error("Google Calendar not connected for this user");
   }
 
-  const oauth2 = createOAuth2Client()
+  const oauth2 = createOAuth2Client();
   oauth2.setCredentials({
     access_token: user.googleAccessToken,
     refresh_token: user.googleRefreshToken ?? undefined,
     expiry_date: user.googleTokenExpiry?.getTime(),
-  })
+  });
 
   // If the token is expired, refresh it and persist the new token
   if (user.googleTokenExpiry && user.googleTokenExpiry < new Date()) {
-    const { credentials } = await oauth2.refreshAccessToken()
-    oauth2.setCredentials(credentials)
+    const { credentials } = await oauth2.refreshAccessToken();
+    oauth2.setCredentials(credentials);
     await db.user.update({
       where: { id: userId },
       data: {
@@ -86,15 +86,15 @@ export async function getAuthClient(userId: string) {
           ? new Date(credentials.expiry_date)
           : undefined,
       },
-    })
+    });
   }
 
-  return oauth2
+  return oauth2;
 }
 
 export interface BusySlot {
-  start: Date
-  end: Date
+  start: Date;
+  end: Date;
 }
 
 /**
@@ -103,15 +103,15 @@ export interface BusySlot {
  */
 export async function getBusySlots(
   userId: string,
-  dayUtc: Date
+  dayUtc: Date,
 ): Promise<BusySlot[]> {
-  const auth = await getAuthClient(userId)
-  const calendar = google.calendar({ version: "v3", auth })
+  const auth = await getAuthClient(userId);
+  const calendar = google.calendar({ version: "v3", auth });
 
-  const timeMin = new Date(dayUtc)
-  timeMin.setUTCHours(0, 0, 0, 0)
-  const timeMax = new Date(dayUtc)
-  timeMax.setUTCHours(23, 59, 59, 999)
+  const timeMin = new Date(dayUtc);
+  timeMin.setUTCHours(0, 0, 0, 0);
+  const timeMax = new Date(dayUtc);
+  timeMax.setUTCHours(23, 59, 59, 999);
 
   const res = await calendar.freebusy.query({
     requestBody: {
@@ -119,27 +119,27 @@ export async function getBusySlots(
       timeMax: timeMax.toISOString(),
       items: [{ id: "primary" }],
     },
-  })
+  });
 
-  const busy = res.data.calendars?.["primary"]?.busy ?? []
+  const busy = res.data.calendars?.["primary"]?.busy ?? [];
   return busy
     .filter((b): b is { start: string; end: string } => !!b.start && !!b.end)
-    .map((b) => ({ start: new Date(b.start), end: new Date(b.end) }))
+    .map((b) => ({ start: new Date(b.start), end: new Date(b.end) }));
 }
 
 export interface CreateEventInput {
-  title: string
-  description?: string
-  startTime: Date
-  endTime: Date
-  attendeeName: string
-  attendeeEmail: string
-  videoCallProvider: string
+  title: string;
+  description?: string;
+  startTime: Date;
+  endTime: Date;
+  attendeeName: string;
+  attendeeEmail: string;
+  videoCallProvider: string;
 }
 
 export interface CreatedEvent {
-  googleEventId: string
-  meetLink?: string
+  googleEventId: string;
+  meetLink?: string;
 }
 
 /**
@@ -148,12 +148,12 @@ export interface CreatedEvent {
  */
 export async function createCalendarEvent(
   userId: string,
-  input: CreateEventInput
+  input: CreateEventInput,
 ): Promise<CreatedEvent> {
-  const auth = await getAuthClient(userId)
-  const calendar = google.calendar({ version: "v3", auth })
+  const auth = await getAuthClient(userId);
+  const calendar = google.calendar({ version: "v3", auth });
 
-  const useGoogleMeet = input.videoCallProvider === "Google Meet"
+  const useGoogleMeet = input.videoCallProvider === "Google Meet";
 
   const res = await calendar.events.insert({
     calendarId: "primary",
@@ -164,7 +164,9 @@ export async function createCalendarEvent(
       description: input.description,
       start: { dateTime: input.startTime.toISOString() },
       end: { dateTime: input.endTime.toISOString() },
-      attendees: [{ email: input.attendeeEmail, displayName: input.attendeeName }],
+      attendees: [
+        { email: input.attendeeEmail, displayName: input.attendeeName },
+      ],
       conferenceData: useGoogleMeet
         ? {
             createRequest: {
@@ -174,32 +176,32 @@ export async function createCalendarEvent(
           }
         : undefined,
     },
-  })
+  });
 
-  const event = res.data
+  const event = res.data;
   const meetLink =
     event.conferenceData?.entryPoints?.find((e) => e.entryPointType === "video")
-      ?.uri ?? undefined
+      ?.uri ?? undefined;
 
   return {
     googleEventId: event.id!,
     meetLink,
-  }
+  };
 }
 
 /** Deletes a Google Calendar event by event ID. */
 export async function deleteCalendarEvent(
   userId: string,
-  googleEventId: string
+  googleEventId: string,
 ): Promise<void> {
-  const auth = await getAuthClient(userId)
-  const calendar = google.calendar({ version: "v3", auth })
+  const auth = await getAuthClient(userId);
+  const calendar = google.calendar({ version: "v3", auth });
 
   await calendar.events.delete({
     calendarId: "primary",
     eventId: googleEventId,
     sendUpdates: "all",
-  })
+  });
 }
 
 /** Disconnects Google Calendar — clears stored tokens. */
@@ -212,5 +214,5 @@ export async function disconnectGoogleCalendar(userId: string): Promise<void> {
       googleTokenExpiry: null,
       calendarConnected: false,
     },
-  })
+  });
 }

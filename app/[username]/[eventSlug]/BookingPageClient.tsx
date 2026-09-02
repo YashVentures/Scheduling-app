@@ -1,24 +1,24 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { format } from "date-fns"
-import { toZonedTime } from "date-fns-tz"
-import { Globe, Loader2 } from "lucide-react"
+import { useEffect, useState } from "react";
+import { format } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
+import { Globe, Loader2 } from "lucide-react";
 
-import { fetchAvailableSlots } from "@/actions/booking.actions"
-import { BookingCalendar } from "@/components/BookingCalendar"
-import { BookingForm } from "@/components/BookingForm"
-import { Button } from "@/components/ui/button"
-import { COMMON_TIMEZONES } from "@/lib/timezones"
-import { cn } from "@/lib/utils"
+import { fetchAvailableSlots } from "@/actions/booking.actions";
+import { BookingCalendar } from "@/components/BookingCalendar";
+import { BookingForm } from "@/components/BookingForm";
+import { Button } from "@/components/ui/button";
+import { COMMON_TIMEZONES } from "@/lib/timezones";
+import { cn } from "@/lib/utils";
 
 interface BookingPageClientProps {
-  eventTypeId: string
-  username: string
-  eventSlug: string
-  duration: number
-  hostTimezone: string
-  activeDays: number[]
+  eventTypeId: string;
+  username: string;
+  eventSlug: string;
+  duration: number;
+  hostTimezone: string;
+  activeDays: number[];
 }
 
 export function BookingPageClient({
@@ -29,25 +29,25 @@ export function BookingPageClient({
   hostTimezone,
   activeDays,
 }: BookingPageClientProps) {
-  const [timezone] = useState(hostTimezone)
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null)
-  const [selectedSlot, setSelectedSlot] = useState<string | null>(null)
-  const [slots, setSlots] = useState<string[]>([])
-  const [loadingSlots, setLoadingSlots] = useState(false)
+  const [timezone] = useState(hostTimezone);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
+  const [slots, setSlots] = useState<string[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
 
   // Fetch available slots whenever date or timezone changes
   useEffect(() => {
-    if (!selectedDate) return
+    if (!selectedDate) return;
 
-    const dateStr = format(selectedDate, "yyyy-MM-dd")
-    setLoadingSlots(true)
-    setSlots([])
-    setSelectedSlot(null)
+    const dateStr = format(selectedDate, "yyyy-MM-dd");
+    setLoadingSlots(true);
+    setSlots([]);
+    setSelectedSlot(null);
 
     fetchAvailableSlots(username, eventSlug, dateStr, timezone)
       .then(setSlots)
-      .finally(() => setLoadingSlots(false))
-  }, [selectedDate, timezone, username, eventSlug])
+      .finally(() => setLoadingSlots(false));
+  }, [selectedDate, timezone, username, eventSlug]);
 
   if (selectedSlot) {
     return (
@@ -70,7 +70,7 @@ export function BookingPageClient({
           duration={duration}
         />
       </div>
-    )
+    );
   }
 
   return (
@@ -79,7 +79,8 @@ export function BookingPageClient({
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Globe className="size-4 shrink-0" />
         <span>
-          {COMMON_TIMEZONES.find((tz) => tz.value === hostTimezone)?.label ?? hostTimezone}
+          {COMMON_TIMEZONES.find((tz) => tz.value === hostTimezone)?.label ??
+            hostTimezone}
         </span>
         <span className="text-xs">· set by the organizer</span>
       </div>
@@ -90,8 +91,8 @@ export function BookingPageClient({
           activeDays={activeDays}
           selectedDate={selectedDate}
           onSelectDate={(d) => {
-            setSelectedDate(d)
-            setSelectedSlot(null)
+            setSelectedDate(d);
+            setSelectedSlot(null);
           }}
         />
 
@@ -122,25 +123,26 @@ export function BookingPageClient({
                 {format(selectedDate, "EEEE, MMMM d")}
               </p>
               {slots.map((slot) => {
-                const inTz = toZonedTime(new Date(slot), timezone)
+                const inTz = toZonedTime(new Date(slot), timezone);
                 return (
                   <Button
                     key={slot}
                     variant="outline"
                     className={cn(
                       "w-full justify-center text-sm",
-                      selectedSlot === slot && "border-primary bg-primary/10 text-primary"
+                      selectedSlot === slot &&
+                        "border-primary bg-primary/10 text-primary",
                     )}
                     onClick={() => setSelectedSlot(slot)}
                   >
                     {format(inTz, "h:mm a")}
                   </Button>
-                )
+                );
               })}
             </div>
           )}
         </div>
       </div>
     </div>
-  )
+  );
 }

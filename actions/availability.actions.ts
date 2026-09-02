@@ -1,12 +1,12 @@
-"use server"
+"use server";
 
-import { revalidatePath } from "next/cache"
-import { redirect } from "next/navigation"
-import { z } from "zod"
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
 
-import { auth } from "@/lib/auth"
-import { db } from "@/lib/db"
-import type { AvailabilityResult } from "@/lib/availability.schemas"
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
+import type { AvailabilityResult } from "@/lib/availability.schemas";
 
 // ─── Days constant (also used internally by the schema below) ───────────────
 
@@ -18,9 +18,9 @@ const DAYS = [
   "friday",
   "saturday",
   "sunday",
-] as const
+] as const;
 
-const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/
+const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 const availabilitySchema = z.array(
   z.object({
@@ -28,26 +28,26 @@ const availabilitySchema = z.array(
     isActive: z.boolean(),
     fromTime: z.string().regex(timeRegex, "Invalid time"),
     toTime: z.string().regex(timeRegex, "Invalid time"),
-  })
-)
+  }),
+);
 
 export async function upsertAvailability(
   _: AvailabilityResult | null,
-  formData: FormData
+  formData: FormData,
 ): Promise<AvailabilityResult> {
-  const session = await auth()
-  if (!session?.user?.id) redirect("/login")
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
 
   const rows = DAYS.map((day) => ({
     day,
     isActive: formData.get(`${day}_active`) === "on",
     fromTime: (formData.get(`${day}_from`) as string) ?? "09:00",
     toTime: (formData.get(`${day}_to`) as string) ?? "17:00",
-  }))
+  }));
 
-  const result = availabilitySchema.safeParse(rows)
+  const result = availabilitySchema.safeParse(rows);
   if (!result.success) {
-    return { status: "error", formError: "Invalid time format. Use HH:MM." }
+    return { status: "error", formError: "Invalid time format. Use HH:MM." };
   }
 
   // Validate fromTime < toTime for active days
@@ -56,7 +56,7 @@ export async function upsertAvailability(
       return {
         status: "error",
         formError: `${row.day}: end time must be after start time.`,
-      }
+      };
     }
   }
 
@@ -73,10 +73,10 @@ export async function upsertAvailability(
           fromTime,
           toTime,
         },
-      })
-    )
-  )
+      }),
+    ),
+  );
 
-  revalidatePath("/availability")
-  return { status: "success" }
+  revalidatePath("/availability");
+  return { status: "success" };
 }

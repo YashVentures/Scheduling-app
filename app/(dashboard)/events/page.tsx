@@ -1,20 +1,20 @@
-import Link from "next/link"
-import { auth } from "@/lib/auth"
-import { redirect } from "next/navigation"
-import { Plus } from "lucide-react"
+import Link from "next/link";
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { Plus } from "lucide-react";
 
-import { db } from "@/lib/db"
-import { Button } from "@/components/ui/button"
-import { EventTypeCard } from "@/components/EventTypeCard"
+import { db } from "@/lib/db";
+import { Button } from "@/components/ui/button";
+import { EventTypeCard } from "@/components/EventTypeCard";
 
 export default async function EventsPage() {
-  const session = await auth()
-  if (!session?.user?.id || !session.user.username) redirect("/login")
+  const session = await auth();
+  if (!session?.user?.id || !session.user.username) redirect("/login");
 
   const eventTypes = await db.eventType.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
-  })
+  });
 
   return (
     <div className="space-y-6">
@@ -63,5 +63,5 @@ export default async function EventsPage() {
         </div>
       )}
     </div>
-  )
+  );
 }

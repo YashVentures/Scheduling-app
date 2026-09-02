@@ -1,30 +1,30 @@
-import { auth } from "@/lib/auth"
-import { redirect } from "next/navigation"
-import { format } from "date-fns"
-import { toZonedTime } from "date-fns-tz"
-import { CalendarOff, Video } from "lucide-react"
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { format } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
+import { CalendarOff, Video } from "lucide-react";
 
-import { db } from "@/lib/db"
-import { Badge } from "@/components/ui/badge"
+import { db } from "@/lib/db";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { CancelBookingButton } from "./CancelBookingButton"
+} from "@/components/ui/card";
+import { CancelBookingButton } from "./CancelBookingButton";
 
 export default async function MeetingsPage() {
-  const session = await auth()
-  if (!session?.user?.id) redirect("/login")
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
 
   const user = await db.user.findUnique({
     where: { id: session.user.id },
     select: { timezone: true },
-  })
+  });
 
-  const now = new Date()
+  const now = new Date();
 
   const [upcoming, past] = await Promise.all([
     db.booking.findMany({
@@ -38,13 +38,13 @@ export default async function MeetingsPage() {
       orderBy: { startTime: "desc" },
       take: 20,
     }),
-  ])
+  ]);
 
-  const hostTz = user?.timezone ?? "UTC"
+  const hostTz = user?.timezone ?? "UTC";
 
   function formatBookingTime(startTime: Date, tz: string) {
-    const local = toZonedTime(startTime, tz)
-    return format(local, "EEE, MMM d · h:mm a")
+    const local = toZonedTime(startTime, tz);
+    return format(local, "EEE, MMM d · h:mm a");
   }
 
   return (
@@ -106,7 +106,7 @@ export default async function MeetingsPage() {
         )}
       </section>
     </div>
-  )
+  );
 }
 
 function BookingRow({
@@ -120,15 +120,15 @@ function BookingRow({
   isPast,
   googleCalendarEventId,
 }: {
-  id: string
-  title: string
-  duration: number
-  attendeeName: string
-  attendeeEmail: string
-  time: string
-  meetLink?: string | null
-  isPast: boolean
-  googleCalendarEventId?: string | null
+  id: string;
+  title: string;
+  duration: number;
+  attendeeName: string;
+  attendeeEmail: string;
+  time: string;
+  meetLink?: string | null;
+  isPast: boolean;
+  googleCalendarEventId?: string | null;
 }) {
   return (
     <Card className={isPast ? "opacity-70" : undefined}>
@@ -136,7 +136,9 @@ function BookingRow({
         <div className="flex items-start justify-between gap-2">
           <div>
             <CardTitle className="text-base">{title}</CardTitle>
-            <CardDescription>{time} · {duration} min</CardDescription>
+            <CardDescription>
+              {time} · {duration} min
+            </CardDescription>
           </div>
           {!isPast && (
             <Badge variant="success" className="shrink-0">
@@ -173,7 +175,7 @@ function BookingRow({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 function EmptyState({ text }: { text: string }) {
@@ -182,5 +184,5 @@ function EmptyState({ text }: { text: string }) {
       <CalendarOff className="size-4" />
       {text}
     </div>
-  )
+  );
 }

@@ -1,48 +1,48 @@
-"use client"
+"use client";
 
-import { useActionState, useEffect, useRef } from "react"
-import { useRouter } from "next/navigation"
-import { useSession } from "next-auth/react"
-import { CalendarDays, Loader2 } from "lucide-react"
+import { useActionState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { CalendarDays, Loader2 } from "lucide-react";
 
-import { setUsername } from "@/actions/auth.actions"
-import type { ActionResult } from "@/lib/auth.schemas"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { setUsername } from "@/actions/auth.actions";
+import type { ActionResult } from "@/lib/auth.schemas";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 
 export default function OnboardingPage() {
-  const router = useRouter()
-  const { data: session, update: updateSession } = useSession()
+  const router = useRouter();
+  const { data: session, update: updateSession } = useSession();
 
-  const [state, action, isPending] = useActionState<ActionResult | null, FormData>(
-    setUsername,
-    null
-  )
+  const [state, action, isPending] = useActionState<
+    ActionResult | null,
+    FormData
+  >(setUsername, null);
 
-  const hasUpdated = useRef(false)
+  const hasUpdated = useRef(false);
 
   // After a successful submission, sync the session then navigate.
   // Guard with a ref so this only fires once even if dependencies change.
   useEffect(() => {
     if (state?.status === "success" && !hasUpdated.current) {
-      hasUpdated.current = true
+      hasUpdated.current = true;
       updateSession({ username: state.username }).then(() => {
-        router.push("/dashboard")
-      })
+        router.push("/dashboard");
+      });
     }
-  }, [state, updateSession, router])
+  }, [state, updateSession, router]);
 
-  const errors = state?.status === "error" ? state.errors : undefined
-  const formError = state?.status === "error" ? state.formError : undefined
-  const values = state?.status === "error" ? state.values : undefined
+  const errors = state?.status === "error" ? state.errors : undefined;
+  const formError = state?.status === "error" ? state.formError : undefined;
+  const values = state?.status === "error" ? state.values : undefined;
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
@@ -58,7 +58,11 @@ export default function OnboardingPage() {
         <Card>
           <CardHeader>
             <CardTitle>
-              Welcome{session?.user?.name ? `, ${session.user.name.split(" ")[0]}` : ""}!
+              Welcome
+              {session?.user?.name
+                ? `, ${session.user.name.split(" ")[0]}`
+                : ""}
+              !
             </CardTitle>
             <CardDescription>
               Choose a username for your public booking page. You can&apos;t
@@ -104,5 +108,5 @@ export default function OnboardingPage() {
         </Card>
       </div>
     </div>
-  )
+  );
 }

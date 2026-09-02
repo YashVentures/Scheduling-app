@@ -1,32 +1,45 @@
-import { auth } from "@/lib/auth"
-import { redirect } from "next/navigation"
-import { CalendarCheck, CalendarX } from "lucide-react"
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { CalendarCheck, CalendarX } from "lucide-react";
 
-import { db } from "@/lib/db"
-import { disconnectCalendar } from "@/actions/settings.actions"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ProfileForm } from "./ProfileForm"
+import { db } from "@/lib/db";
+import { disconnectCalendar } from "@/actions/settings.actions";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { ProfileForm } from "./ProfileForm";
 
 // <Link> uses client-side navigation and won't follow an external 302 redirect.
 // The connect route redirects to Google (external), so we need a full page load — plain <a> only.
 
 interface SearchParamsProps {
-  searchParams: Promise<{ calendar?: string; reason?: string }>
+  searchParams: Promise<{ calendar?: string; reason?: string }>;
 }
 
-export default async function SettingsPage({ searchParams }: SearchParamsProps) {
-  const session = await auth()
-  if (!session?.user?.id) redirect("/login")
+export default async function SettingsPage({
+  searchParams,
+}: SearchParamsProps) {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
 
   const user = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { name: true, email: true, timezone: true, calendarConnected: true },
-  })
-  if (!user) redirect("/login")
+    select: {
+      name: true,
+      email: true,
+      timezone: true,
+      calendarConnected: true,
+    },
+  });
+  if (!user) redirect("/login");
 
-  const { calendar, reason } = await searchParams
+  const { calendar, reason } = await searchParams;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -47,10 +60,15 @@ export default async function SettingsPage({ searchParams }: SearchParamsProps) 
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive space-y-1">
           <p className="font-medium">Failed to connect Google Calendar.</p>
           {reason === "missing_credentials" && (
-            <p>GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is not set in .env.local.</p>
+            <p>
+              GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is not set in .env.local.
+            </p>
           )}
           {reason === "access_denied" && (
-            <p>You denied access. Click Connect again and approve all permissions.</p>
+            <p>
+              You denied access. Click Connect again and approve all
+              permissions.
+            </p>
           )}
           {reason === "token_exchange_failed" && (
             <p>
@@ -59,7 +77,8 @@ export default async function SettingsPage({ searchParams }: SearchParamsProps) 
                 {process.env.NEXTAUTH_URL ?? "http://localhost:3000"}
                 /api/google-calendar/callback
               </code>{" "}
-              is listed as an Authorized Redirect URI in your Google Cloud OAuth client.
+              is listed as an Authorized Redirect URI in your Google Cloud OAuth
+              client.
             </p>
           )}
           {!reason && <p>Please try again.</p>}
@@ -117,14 +136,15 @@ export default async function SettingsPage({ searchParams }: SearchParamsProps) 
                 </Button>
               </a>
               <p className="text-xs text-muted-foreground">
-                You can disconnect at any time. We only use calendar access for scheduling — we respect your privacy.
+                You can disconnect at any time. We only use calendar access for
+                scheduling — we respect your privacy.
               </p>
             </div>
           )}
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
 
 function DisconnectButton() {
@@ -135,5 +155,5 @@ function DisconnectButton() {
         Disconnect
       </Button>
     </form>
-  )
+  );
 }

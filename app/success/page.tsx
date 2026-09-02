@@ -1,26 +1,26 @@
-import { notFound } from "next/navigation"
-import { CheckCircle2 } from "lucide-react"
-import { format } from "date-fns"
-import { toZonedTime } from "date-fns-tz"
-import Link from "next/link"
+import { notFound } from "next/navigation";
+import { CheckCircle2 } from "lucide-react";
+import { format } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
+import Link from "next/link";
 
-import { db } from "@/lib/db"
-import { Button } from "@/components/ui/button"
+import { db } from "@/lib/db";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 
 interface Props {
-  searchParams: Promise<{ bookingId?: string }>
+  searchParams: Promise<{ bookingId?: string }>;
 }
 
 export default async function SuccessPage({ searchParams }: Props) {
-  const { bookingId } = await searchParams
-  if (!bookingId) notFound()
+  const { bookingId } = await searchParams;
+  if (!bookingId) notFound();
 
   const booking = await db.booking.findUnique({
     where: { id: bookingId },
@@ -28,12 +28,12 @@ export default async function SuccessPage({ searchParams }: Props) {
       eventType: { select: { title: true, duration: true } },
       user: { select: { name: true, timezone: true } },
     },
-  })
-  if (!booking) notFound()
+  });
+  if (!booking) notFound();
 
-  const inTz = toZonedTime(booking.startTime, booking.attendeeTimezone)
-  const displayDate = format(inTz, "EEEE, MMMM d, yyyy")
-  const displayTime = format(inTz, "h:mm a")
+  const inTz = toZonedTime(booking.startTime, booking.attendeeTimezone);
+  const displayDate = format(inTz, "EEEE, MMMM d, yyyy");
+  const displayTime = format(inTz, "h:mm a");
 
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
@@ -52,9 +52,7 @@ export default async function SuccessPage({ searchParams }: Props) {
           <CardContent className="space-y-4">
             <div className="rounded-lg border bg-muted/40 px-4 py-3 space-y-1 text-sm">
               <p className="font-medium">{booking.eventType.title}</p>
-              <p className="text-muted-foreground">
-                with {booking.user.name}
-              </p>
+              <p className="text-muted-foreground">with {booking.user.name}</p>
               <p className="text-muted-foreground">
                 {displayDate} at {displayTime}
               </p>
@@ -90,5 +88,5 @@ export default async function SuccessPage({ searchParams }: Props) {
         </Card>
       </div>
     </div>
-  )
+  );
 }

@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import Link from "next/link"
-import { Clock, Copy, ExternalLink, MoreVertical, Trash2 } from "lucide-react"
+import { useState } from "react";
+import Link from "next/link";
+import { Clock, Copy, ExternalLink, MoreVertical, Trash2 } from "lucide-react";
 
-import { deleteEventType, toggleEventType } from "@/actions/event.actions"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { deleteEventType, toggleEventType } from "@/actions/event.actions";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -16,25 +16,25 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Switch } from "@/components/ui/switch"
+} from "@/components/ui/dropdown-menu";
+import { Switch } from "@/components/ui/switch";
 
 interface EventTypeCardProps {
-  id: string
-  title: string
-  slug: string
-  description?: string | null
-  duration: number
-  videoCallProvider: string
-  isActive: boolean
-  username: string
+  id: string;
+  title: string;
+  slug: string;
+  description?: string | null;
+  duration: number;
+  videoCallProvider: string;
+  isActive: boolean;
+  username: string;
 }
 
 export function EventTypeCard({
@@ -47,23 +47,23 @@ export function EventTypeCard({
   isActive,
   username,
 }: EventTypeCardProps) {
-  const [deleteOpen, setDeleteOpen] = useState(false)
-  const [deleting, setDeleting] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const bookingUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/${username}/${slug}`
+  const bookingUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/${username}/${slug}`;
 
   function copyLink() {
-    navigator.clipboard.writeText(bookingUrl)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    navigator.clipboard.writeText(bookingUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   async function handleDelete() {
-    setDeleting(true)
-    await deleteEventType(id)
-    setDeleteOpen(false)
-    setDeleting(false)
+    setDeleting(true);
+    await deleteEventType(id);
+    setDeleteOpen(false);
+    setDeleting(false);
   }
 
   return (
@@ -161,5 +161,5 @@ export function EventTypeCard({
         </DialogContent>
       </Dialog>
     </Card>
-  )
+  );
 }

@@ -1,7 +1,7 @@
-import { toZonedTime, fromZonedTime, format } from "date-fns-tz"
+import { toZonedTime, fromZonedTime, format } from "date-fns-tz";
 
-import { db } from "@/lib/db"
-import { getBusySlots } from "@/lib/google-calendar"
+import { db } from "@/lib/db";
+import { getBusySlots } from "@/lib/google-calendar";
 
 const DAY_NAMES = [
   "sunday",
@@ -11,7 +11,7 @@ const DAY_NAMES = [
   "thursday",
   "friday",
   "saturday",
-] as const
+] as const;
 
 /**
  * Returns available time slots for a given user / event type / date.
@@ -28,31 +28,31 @@ export async function getAvailableSlots(
   duration: number,
   dateStr: string,
   visitorTz: string,
-  hostTz: string
+  hostTz: string,
 ): Promise<string[]> {
   // Parse the date in the visitor's timezone to get the correct calendar day
-  const [year, month, day] = dateStr.split("-").map(Number)
+  const [year, month, day] = dateStr.split("-").map(Number);
   // Build a date in visitor's timezone midnight
   const visitorMidnight = fromZonedTime(
     new Date(year, month - 1, day, 0, 0, 0),
-    visitorTz
-  )
+    visitorTz,
+  );
 
   // Determine the day of week in the HOST's timezone for that point in time
-  const inHostTz = toZonedTime(visitorMidnight, hostTz)
-  const dayName = DAY_NAMES[inHostTz.getDay()]
+  const inHostTz = toZonedTime(visitorMidnight, hostTz);
+  const dayName = DAY_NAMES[inHostTz.getDay()];
 
   // Load host's availability for that day
   const avail = await db.availability.findUnique({
     where: { userId_day: { userId, day: dayName } },
-  })
+  });
 
-  if (!avail || !avail.isActive) return []
+  if (!avail || !avail.isActive) return [];
 
   // Parse fromTime / toTime as times in the host's timezone on the given host-tz date
-  const hostDate = toZonedTime(visitorMidnight, hostTz)
-  const [fromHour, fromMin] = avail.fromTime.split(":").map(Number)
-  const [toHour, toMin] = avail.toTime.split(":").map(Number)
+  const hostDate = toZonedTime(visitorMidnight, hostTz);
+  const [fromHour, fromMin] = avail.fromTime.split(":").map(Number);
+  const [toHour, toMin] = avail.toTime.split(":").map(Number);
 
   // Build UTC Date objects for the start/end of the availability window
   const windowStart = fromZonedTime(
@@ -62,10 +62,10 @@ export async function getAvailableSlots(
       hostDate.getDate(),
       fromHour,
       fromMin,
-      0
+      0,
     ),
-    hostTz
-  )
+    hostTz,
+  );
   const windowEnd = fromZonedTime(
     new Date(
       hostDate.getFullYear(),
@@ -73,20 +73,20 @@ export async function getAvailableSlots(
       hostDate.getDate(),
       toHour,
       toMin,
-      0
+      0,
     ),
-    hostTz
-  )
+    hostTz,
+  );
 
   // Fetch busy slots from Google Calendar (if connected)
-  let busySlots: Array<{ start: Date; end: Date }> = []
+  let busySlots: Array<{ start: Date; end: Date }> = [];
   try {
     const user = await db.user.findUnique({
       where: { id: userId },
       select: { calendarConnected: true },
-    })
+    });
     if (user?.calendarConnected) {
-      busySlots = await getBusySlots(userId, visitorMidnight)
+      busySlots = await getBusySlots(userId, visitorMidnight);
     }
   } catch {
     // If calendar fetch fails, proceed without busy slots
@@ -99,36 +99,36 @@ export async function getAvailableSlots(
       startTime: { gte: windowStart, lt: windowEnd },
     },
     select: { startTime: true, endTime: true },
-  })
+  });
   busySlots = [
     ...busySlots,
     ...existingBookings.map((b) => ({ start: b.startTime, end: b.endTime })),
-  ]
+  ];
 
   // Generate slots in duration-minute increments
-  const slots: string[] = []
-  const stepMs = duration * 60 * 1000
-  let cursor = windowStart.getTime()
-  const endMs = windowEnd.getTime()
+  const slots: string[] = [];
+  const stepMs = duration * 60 * 1000;
+  let cursor = windowStart.getTime();
+  const endMs = windowEnd.getTime();
 
   while (cursor + stepMs <= endMs) {
-    const slotStart = new Date(cursor)
-    const slotEnd = new Date(cursor + stepMs)
+    const slotStart = new Date(cursor);
+    const slotEnd = new Date(cursor + stepMs);
 
     // Skip if this slot overlaps with any busy period
     const overlaps = busySlots.some(
-      (busy) => slotStart < busy.end && slotEnd > busy.start
-    )
+      (busy) => slotStart < busy.end && slotEnd > busy.start,
+    );
 
     // Skip slots in the past
-    const isPast = slotStart < new Date()
+    const isPast = slotStart < new Date();
 
     if (!overlaps && !isPast) {
-      slots.push(slotStart.toISOString())
+      slots.push(slotStart.toISOString());
     }
 
-    cursor += stepMs
+    cursor += stepMs;
   }
 
-  return slots
+  return slots;
 }

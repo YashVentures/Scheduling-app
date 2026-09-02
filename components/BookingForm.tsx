@@ -1,21 +1,21 @@
-"use client"
+"use client";
 
-import { useActionState } from "react"
-import { format } from "date-fns"
-import { toZonedTime } from "date-fns-tz"
-import { Loader2 } from "lucide-react"
+import { useActionState } from "react";
+import { format } from "date-fns";
+import { toZonedTime } from "date-fns-tz";
+import { Loader2 } from "lucide-react";
 
-import { createBooking } from "@/actions/booking.actions"
-import type { BookingResult } from "@/lib/booking.schemas"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { createBooking } from "@/actions/booking.actions";
+import type { BookingResult } from "@/lib/booking.schemas";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface BookingFormProps {
-  eventTypeId: string
-  selectedSlot: string // ISO UTC string
-  visitorTimezone: string
-  duration: number
+  eventTypeId: string;
+  selectedSlot: string; // ISO UTC string
+  visitorTimezone: string;
+  duration: number;
 }
 
 export function BookingForm({
@@ -27,15 +27,15 @@ export function BookingForm({
   const [state, action, isPending] = useActionState<
     BookingResult | null,
     FormData
-  >(createBooking, null)
+  >(createBooking, null);
 
-  const errors = state?.status === "error" ? state.errors : undefined
-  const formError = state?.status === "error" ? state.formError : undefined
+  const errors = state?.status === "error" ? state.errors : undefined;
+  const formError = state?.status === "error" ? state.formError : undefined;
 
   // Display the selected slot in visitor's timezone
-  const slotDate = toZonedTime(new Date(selectedSlot), visitorTimezone)
-  const displayTime = format(slotDate, "h:mm a")
-  const displayDate = format(slotDate, "EEEE, MMMM d, yyyy")
+  const slotDate = toZonedTime(new Date(selectedSlot), visitorTimezone);
+  const displayTime = format(slotDate, "h:mm a");
+  const displayDate = format(slotDate, "EEEE, MMMM d, yyyy");
 
   return (
     <div className="space-y-5">
@@ -91,5 +91,5 @@ export function BookingForm({
         </Button>
       </form>
     </div>
-  )
+  );
 }

@@ -1,42 +1,46 @@
-"use client"
+"use client";
 
-import { useActionState } from "react"
-import Link from "next/link"
-import { AlertTriangle, ArrowLeft, Loader2 } from "lucide-react"
+import { useActionState } from "react";
+import Link from "next/link";
+import { AlertTriangle, ArrowLeft, Loader2 } from "lucide-react";
 
-import { createEventType } from "@/actions/event.actions"
-import type { EventTypeResult } from "@/lib/event.schemas"
-import { Button } from "@/components/ui/button"
+import { createEventType } from "@/actions/event.actions";
+import type { EventTypeResult } from "@/lib/event.schemas";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
-const DURATIONS = [15, 30, 45, 60, 90, 120]
-const PROVIDERS = ["Google Meet", "Zoom", "Microsoft Teams", "Other"]
+const DURATIONS = [15, 30, 45, 60, 90, 120];
+const PROVIDERS = ["Google Meet", "Zoom", "Microsoft Teams", "Other"];
 
-export function NewEventTypeForm({ hasAvailability }: { hasAvailability: boolean }) {
+export function NewEventTypeForm({
+  hasAvailability,
+}: {
+  hasAvailability: boolean;
+}) {
   const [state, action, isPending] = useActionState<
     EventTypeResult | null,
     FormData
-  >(createEventType, null)
+  >(createEventType, null);
 
-  const errors = state?.status === "error" ? state.errors : undefined
-  const formError = state?.status === "error" ? state.formError : undefined
-  const values = state?.status === "error" ? state.values : undefined
+  const errors = state?.status === "error" ? state.errors : undefined;
+  const formError = state?.status === "error" ? state.formError : undefined;
+  const values = state?.status === "error" ? state.values : undefined;
 
   function toSlug(title: string) {
     return title
@@ -44,7 +48,7 @@ export function NewEventTypeForm({ hasAvailability }: { hasAvailability: boolean
       .replace(/[^a-z0-9\s-]/g, "")
       .replace(/\s+/g, "-")
       .replace(/-+/g, "-")
-      .slice(0, 50)
+      .slice(0, 50);
   }
 
   return (
@@ -101,10 +105,10 @@ export function NewEventTypeForm({ hasAvailability }: { hasAvailability: boolean
                 aria-invalid={!!errors?.title}
                 onChange={(e) => {
                   const slugInput = document.getElementById(
-                    "slug"
-                  ) as HTMLInputElement
+                    "slug",
+                  ) as HTMLInputElement;
                   if (slugInput && !slugInput.dataset.edited) {
-                    slugInput.value = toSlug(e.target.value)
+                    slugInput.value = toSlug(e.target.value);
                   }
                 }}
               />
@@ -128,7 +132,7 @@ export function NewEventTypeForm({ hasAvailability }: { hasAvailability: boolean
                   aria-invalid={!!errors?.slug}
                   className="flex-1"
                   onInput={(e) => {
-                    ;(e.target as HTMLInputElement).dataset.edited = "1"
+                    (e.target as HTMLInputElement).dataset.edited = "1";
                   }}
                 />
               </div>
@@ -206,5 +210,5 @@ export function NewEventTypeForm({ hasAvailability }: { hasAvailability: boolean
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
